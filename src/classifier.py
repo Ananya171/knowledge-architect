@@ -20,8 +20,9 @@ llm = ChatOpenAI(model="gpt-4o-mini", temperature=0).with_structured_output(Deci
 
 RULES = """Decide where a fact belongs.
 ontology: stable types of things and how they connect.
-rag: detailed or changing information that is looked up when needed.
-prompt: a rule the agent must always follow."""
+rag: detailed or changing information that is looked up when needed, including organisation policies, limits, fees and eligibility criteria.
+prompt: an instruction about how the agent itself must behave.
+A rule that applies to people (students, staff, customers) is not a prompt rule."""
 
 def classify(state:state):
     res = llm.invoke([("system",RULES),("human",state["fact"])])

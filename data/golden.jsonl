@@ -1,0 +1,20 @@
+{"fact": "Each Department has one Head", "destination": "ontology", "reason": "Relationship between types"}
+{"fact": "A Laptop is a type of Asset", "destination": "ontology", "reason": "Type hierarchy"}
+{"fact": "Each Course is taught by a Teacher", "destination": "ontology", "reason": "Relationship between types"}
+{"fact": "Keep answers polite and under 100 words", "destination": "prompt", "reason": "Behaviour rule for every reply"}
+{"fact": "Ask for confirmation before deleting a record", "destination": "prompt", "reason": "Must always be followed"}
+{"fact": "Never reveal one student's marks to another", "destination": "prompt", "reason": "Must always be followed"}
+{"fact": "The yearly holiday calendar", "destination": "rag", "reason": "Changes yearly and is looked up when needed"}
+{"fact": "The 30-page laptop setup guide", "destination": "rag", "reason": "Long reference document"}
+{"fact": "The semester exam timetable", "destination": "rag", "reason": "Changes each semester"}
+{"fact": "Students need 75% attendance to sit exams", "destination": "rag", "reason": "Policy that may change"}
+{"fact": "Every Surgeon is a Doctor", "destination": "ontology", "reason": "Type hierarchy"}
+{"fact": "A Patient can have many Appointments", "destination": "ontology", "reason": "Relationship between types"}
+{"fact": "An Order contains one or more Products", "destination": "ontology", "reason": "Relationship between types"}
+{"fact": "Every Book must have at least one Author", "destination": "ontology", "reason": "Constraint on types, not an instruction to the agent"}
+{"fact": "The current price list of all products", "destination": "rag", "reason": "Changes often and is looked up"}
+{"fact": "Library fines are 5 rupees per day", "destination": "rag", "reason": "A figure that may change"}
+{"fact": "Steps to reset the hostel Wi-Fi password", "destination": "rag", "reason": "Procedure looked up when needed"}
+{"fact": "If you are not sure of an answer, say so", "destination": "prompt", "reason": "Behaviour rule for every reply"}
+{"fact": "Do not give medical advice", "destination": "prompt", "reason": "Must always be followed"}
+{"fact": "Reply in the same language as the user", "destination": "prompt", "reason": "Behaviour rule for every reply"}
