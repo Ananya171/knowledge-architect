@@ -2,19 +2,27 @@ from typing import Literal,TypedDict
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langgraph.graph import StateGraph, START, END
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+import re
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import interrupt, Command
 
 load_dotenv()
 
 class Decision(BaseModel):
     destination:Literal["ontology", "rag", "prompt"]
     reason:str
+    confidence:float = Field(ge=0, le=1)
+    ambiguous: bool = Field(description="True if the fact could reasonably belong to more than one destination")
 
 class state(TypedDict):
 
     fact:str
     destination:str
     reason:str
+    confidence:float
+    needs_review:bool
+    ambiguous: bool = Field(description="True if the fact could reasonably belong to more than one destination")
 
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0).with_structured_output(Decision)
 
@@ -26,15 +34,36 @@ A rule that applies to people (students, staff, customers) is not a prompt rule.
 
 def classify(state:state):
     res = llm.invoke([("system",RULES),("human",state["fact"])])
-    return {"destination":res.destination,"reason":res.reason}
+    return res.model_dump()
+
+def validate(state:state):
+    fact = state["fact"].lower()
+    has_rule_word = re.search(r"\b(must|need|never|always)\b", fact)
+    has_number = re.search(r"\d", fact)
+    mixed = bool(has_rule_word and has_number)
+    return {"needs_review": state["confidence"] < 0.8 or mixed or state["ambiguous"]}
+
+def route(state: state):
+    return "human_review" if state["needs_review"] else END
+
+def human_review(state: state):
+    choice = interrupt({"fact": state["fact"], "suggested": state["destination"]})
+    return {"destination": choice}
 
 graph = StateGraph(state)
 graph.add_node("classify",classify)
+graph.add_node("validate",validate)
+graph.add_node("human_review", human_review)
 graph.add_edge(START, "classify")
-graph.add_edge("classify", END)
-workflow = graph.compile()
+graph.add_edge("classify", "validate")
+graph.add_conditional_edges("validate",route,["human_review",END])
+workflow = graph.compile(checkpointer=InMemorySaver())
 
 if __name__ == "__main__":
     fact = input("Enter a fact: ")
-    output = workflow.invoke({"fact": fact})
-    print(output["destination"], "-", output["reason"])
+    config = {"configurable": {"thread_id": "1"}}
+    output = workflow.invoke({"fact": fact}, config)
+    if "__interrupt__" in output:
+        print("Review needed. Suggested:", output["destination"])
+        choice = input("ontology, rag or prompt? ").strip().lower()
+        output = workflow.invoke(Command(resume=choice), config)
