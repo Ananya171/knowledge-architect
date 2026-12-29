@@ -1,0 +1,10 @@
+{"fact": "Every Laptop has a serial number", "destination": "ontology", "reason": "Property of a type"}
+{"fact": "A Department contains many Employees", "destination": "ontology", "reason": "Relationship between types"}
+{"fact": "A Savings Account is a kind of Bank Account", "destination": "ontology", "reason": "Type hierarchy"}
+{"fact": "The canteen menu for this week", "destination": "rag", "reason": "Changes often"}
+{"fact": "Employees get 12 casual leaves a year", "destination": "rag", "reason": "Policy figure that may change"}
+{"fact": "Visitors are required to carry an ID card", "destination": "rag", "reason": "Policy for people, not the agent"}
+{"fact": "The user guide for the billing software", "destination": "rag", "reason": "Reference document"}
+{"fact": "Do not share another customer's order details", "destination": "prompt", "reason": "Rule for the agent"}
+{"fact": "Greet the user before answering", "destination": "prompt", "reason": "Agent behaviour"}
+{"fact": "Use simple words when explaining", "destination": "prompt", "reason": "Agent behaviour"}
