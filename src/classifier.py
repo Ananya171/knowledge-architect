@@ -6,8 +6,12 @@ from pydantic import BaseModel, Field
 import re
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import interrupt, Command
+import json
+from pathlib import Path
 
 load_dotenv()
+
+LOG = Path(__file__).parent.parent / "data" / "review_log.jsonl"
 
 class Decision(BaseModel):
     destination:Literal["ontology", "rag", "prompt"]
@@ -36,18 +40,49 @@ def classify(state:state):
     res = llm.invoke([("system",RULES),("human",state["fact"])])
     return res.model_dump()
 
+def find_previous(fact):
+    if not LOG.exists():                 # nothing has been reviewed yet
+        return None
+
+    previous = None
+    for line in LOG.read_text(encoding="utf-8").splitlines():
+        if not line.strip():             # skip blank lines
+            continue
+        entry = json.loads(line)         # text back into a dictionary
+        if entry["fact"].strip().lower() == fact.strip().lower():
+            previous = entry["chosen"]   # later entries replace earlier ones
+    return previous
+
 def validate(state:state):
     fact = state["fact"].lower()
     has_rule_word = re.search(r"\b(must|need|never|always)\b", fact)
     has_number = re.search(r"\d", fact)
     mixed = bool(has_rule_word and has_number)
-    return {"needs_review": state["confidence"] < 0.8 or mixed or state["ambiguous"]}
+    previous = find_previous(state["fact"])
+    conflict = previous is not None and previous != state.get("destination")
+    return {"needs_review": state["confidence"] < 0.8 or mixed or state["ambiguous"] or conflict}
 
 def route(state: state):
     return "human_review" if state["needs_review"] else END
 
+def find_previous(fact):
+    if not LOG.exists():                 # nothing has been reviewed yet
+        return None
+
+    previous = None
+    for line in LOG.read_text(encoding="utf-8").splitlines():
+        if not line.strip():             # skip blank lines
+            continue
+        entry = json.loads(line)         # text back into a dictionary
+        if entry["fact"].strip().lower() == fact.strip().lower():
+            previous = entry["chosen"]   # later entries replace earlier ones
+    return previous
 def human_review(state: state):
     choice = interrupt({"fact": state["fact"], "suggested": state["destination"]})
+    entry = {"fact": state["fact"], "suggested": state["destination"], "chosen": choice}
+
+    with LOG.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(entry) + "\n")
     return {"destination": choice}
 
 graph = StateGraph(state)
